@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#5d4037">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>مزرعة الخير</title>
+<style>
+:root{--ts:min(calc((100vw - 28px)/7),62px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body{height:100%;overflow:hidden;background:#33691e;font-family:'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,'Segoe UI',system-ui,sans-serif;color:#3e2723;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:560px;margin:0 auto;background:#7cb342;position:relative;overflow:hidden}
+#top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));background:linear-gradient(#5d4037,#6d4c41);color:#fff;box-shadow:0 2px 6px #0006;z-index:5}
+.lv{width:44px;height:44px;flex:none;border-radius:50%;background:radial-gradient(#ffe082,#ff9800);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#4e342e;border:3px solid #fff;line-height:1}
+.lv small{font-size:8px}
+.xpw{flex:1;min-width:0}
+.xpb{height:12px;background:#0007;border-radius:8px;overflow:hidden}
+.xpb i{display:block;height:100%;background:linear-gradient(#c6ff00,#76ff03);width:0;transition:width .3s}
+.xpt{font-size:11px;margin-top:2px;opacity:.9}
+.coins{background:#0007;border-radius:20px;padding:6px 12px;font-weight:800;font-size:16px;white-space:nowrap}
+.ib{background:#0005;border:0;color:#fff;border-radius:50%;width:36px;height:36px;font-size:18px;flex:none}
+#fw{flex:1;overflow:auto;position:relative;background:radial-gradient(circle at 20% 20%,#8bc34a,#7cb342 60%);-webkit-overflow-scrolling:touch}
+#grid{direction:ltr;display:grid;grid-template-columns:repeat(7,var(--ts));gap:3px;justify-content:center;padding:14px 8px 40px}
+.tile{position:relative;aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ts)*.56);line-height:1;transition:transform .1s;cursor:pointer}
+.tile:active{transform:scale(.92)}
+.tile.lock{background:#689f38;box-shadow:inset 0 0 0 1px #558b2f;opacity:.85;font-size:calc(var(--ts)*.5);cursor:default}
+.tile.buy{background:repeating-linear-gradient(45deg,#9ccc65,#9ccc65 6px,#aed581 6px,#aed581 12px);border:2px dashed #fff;flex-direction:column;gap:1px}
+.tile.buy .bt{font-size:calc(var(--ts)*.36)}
+.tile.buy .pr{font-size:calc(var(--ts)*.21);font-weight:800;color:#33691e;white-space:nowrap}
+.tile.soil{background:linear-gradient(#8d6e63,#6d4c41);box-shadow:inset 0 -3px 0 #4e342e}
+.tile.soil.e::after{content:'+';color:#d7ccc8;font-size:calc(var(--ts)*.4);opacity:.55}
+.tile.pen{background:linear-gradient(#ffe082,#ffca28);box-shadow:inset 0 -3px 0 #f9a825}
+.tile.fac{background:linear-gradient(#cfd8dc,#90a4ae);box-shadow:inset 0 -3px 0 #607d8b}
+.g1 .em{font-size:calc(var(--ts)*.38)}
+.g2 .em{font-size:calc(var(--ts)*.48)}
+.bd{position:absolute;top:-7px;right:-4px;font-size:calc(var(--ts)*.38);filter:drop-shadow(0 1px 1px #0008);line-height:1}
+.bd.spin{animation:spin 2s linear infinite}
+.ready .em{animation:bounce .8s ease-in-out infinite}
+.ready .bd{animation:bounce .8s ease-in-out infinite}
+.tm{position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;background:#000a;color:#fff;border-radius:6px;padding:0 4px;line-height:13px;white-space:nowrap}
+.pb{position:absolute;left:5px;right:5px;bottom:3px;height:4px;background:#0006;border-radius:3px;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:#76ff03}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#hint{display:none;background:#fff8e1;color:#4e342e;text-align:center;font-weight:700;font-size:13px;padding:7px 10px;border-top:2px solid #ffb300}
+#chip{display:none;align-items:center;gap:6px;background:#fff8e1;padding:6px 10px;border-top:2px solid #ffb300;font-size:13px;font-weight:700}
+#chip span{flex:1}
+#chip button{border:0;border-radius:10px;padding:6px 10px;font-family:inherit;font-weight:800;background:#7cb342;color:#fff}
+#chip button[data-c=off]{background:#e53935}
+#nav{display:flex;background:#5d4037;padding:6px 4px;padding-bottom:calc(6px + env(safe-area-inset-bottom));gap:4px;z-index:5}
+#nav button{flex:1;border:0;border-radius:12px;background:linear-gradient(#8d6e63,#6d4c41);color:#fff;padding:6px 2px;font-size:11px;font-weight:700;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+#nav button span{font-size:22px;line-height:1.1}
+.dot{position:absolute;top:1px;left:6px;background:#f44336;color:#fff;border-radius:10px;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 3px}
+.dot:empty{display:none}
+#ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
+#ov.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:82%;display:flex;flex-direction:column;background:#fff8e7;border-radius:22px 22px 0 0;animation:up .22s ease-out;padding-bottom:env(safe-area-inset-bottom)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:18px;border-bottom:2px solid #ffe0b2}
+.sh button{border:0;background:#e53935;color:#fff;border-radius:50%;width:32px;height:32px;font-size:14px}
+#mb{overflow:auto;padding:10px 14px 18px;-webkit-overflow-scrolling:touch}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #d7ccc8}
+.row.lk{opacity:.55}
+.re{font-size:34px;width:44px;text-align:center;flex:none}
+.ri{flex:1;min-width:0}
+.ri b{display:block;font-size:15px}
+.ri small{display:block;font-size:12px;color:#6d4c41;margin-top:2px;line-height:1.5}
+.lkb{font-size:12px;font-weight:800;color:#8d6e63;white-space:nowrap}
+.btn{border:0;border-radius:12px;background:linear-gradient(#8bc34a,#689f38);color:#fff;font-weight:800;font-size:14px;padding:9px 12px;font-family:inherit;box-shadow:0 3px 0 #33691e;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #33691e}
+.btn.dis{background:#bdbdbd;box-shadow:0 3px 0 #757575}
+.btn.gold{background:linear-gradient(#ffca28,#ffa000);box-shadow:0 3px 0 #e65100;color:#4e342e}
+.btn.red{background:linear-gradient(#ef5350,#c62828);box-shadow:0 3px 0 #7f0000}
+.btn.sm{font-size:12px;padding:7px 9px}
+.btn.big2{display:block;width:100%;margin-top:12px;font-size:16px;padding:12px}
+.bs{display:flex;flex-direction:column;gap:5px}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tab{flex:1;border:0;border-radius:12px;padding:9px 4px;font-family:inherit;font-weight:800;font-size:13px;background:#d7ccc8;color:#4e342e}
+.tab.on{background:#6d4c41;color:#fff}
+.note{font-size:12px;color:#6d4c41;background:#fff3cd;border-radius:10px;padding:7px 10px;margin-bottom:6px}
+.empty{text-align:center;padding:24px 0;color:#8d6e63;font-weight:700}
+h4{margin:14px 0 4px}
+.c{text-align:center;margin:8px 0;line-height:1.7}
+.big{font-size:64px;text-align:center}
+.lvbig{font-size:70px;text-align:center}
+.prog{text-align:center;font-size:17px;line-height:1.8}
+.two{display:flex;gap:10px;margin-top:10px}
+.two .btn{flex:1}
+.need{display:inline-block;background:#fff;border-radius:10px;padding:4px 10px;margin:3px;font-weight:800}
+.need.no{background:#ffcdd2;color:#b71c1c}
+.cap{height:14px;background:#d7ccc8;border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.cap i{display:block;height:100%;background:linear-gradient(#ffb300,#ff6f00)}
+.ord{background:#fff;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 2px 0 #d7ccc8}
+.ord .ln{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ord .rw{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#toast{position:fixed;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-20px);background:#212121ee;color:#fff;padding:9px 16px;border-radius:20px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+.fl{position:absolute;transform:translate(-50%,0);font-weight:900;font-size:16px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;animation:fl 1.1s ease-out forwards;white-space:nowrap}
+@keyframes fl{to{transform:translate(-50%,-55px);opacity:0}}
+#rain{position:fixed;inset:0;pointer-events:none;z-index:40;display:none;background:rgba(40,60,100,.18);overflow:hidden}
+#rain.on{display:block}
+#rain i{position:absolute;top:-30px;font-style:normal;font-size:18px;animation:drop linear infinite}
+@keyframes drop{to{transform:translateY(115vh)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="lv"><small>مستوى</small><span id="lvn">1</span></div>
+    <div class="xpw"><div class="xpb"><i id="xpf"></i></div><div class="xpt" id="xpt"></div></div>
+    <div class="coins" id="coins">🪙 0</div>
+    <button class="ib" id="setb">⚙️</button>
+  </div>
+  <div id="fw"><div id="grid"></div></div>
+  <div id="hint"></div>
+  <div id="chip"></div>
+  <div id="nav">
+    <button data-n="barn"><span>📦</span>المخزن<b class="dot" id="d-barn"></b></button>
+    <button data-n="market"><span>🏪</span>السوق</button>
+    <button data-n="orders"><span>📋</span>الطلبات<b class="dot" id="d-orders"></b></button>
+    <button data-n="gift"><span>🎁</span>هدية<b class="dot" id="d-gift"></b></button>
+    <button data-n="all"><span>🧺</span>جمع الكل<b class="dot" id="d-all"></b></button>
+  </div>
+</div>
+<div id="ov"><div class="sheet"><div class="sh"><b id="mt"></b><button id="mc">✖</button></div><div id="mb"></div></div></div>
+<div id="toast"></div>
+<div id="fx"></div>
+<div id="rain"></div>
+
+<script>
+(function(){
+'use strict';
+var GW=7,GH=9,KEY='khair_farm_v1',FERT_P=30;
+var $=function(id){return document.getElementById(id)};
+
+/* ================= البيانات ================= */
+var CROPS=[
+ {id:'wheat',n:'قمح',e:'🌾',lvl:1,cost:4,t:20,xp:2,sell:8},
+ {id:'corn',n:'ذرة',e:'🌽',lvl:2,cost:7,t:45,xp:3,sell:14},
+ {id:'carrot',n:'جزر',e:'🥕',lvl:3,cost:12,t:80,xp:4,sell:25},
+ {id:'tomato',n:'طماطم',e:'🍅',lvl:4,cost:18,t:130,xp:6,sell:38},
+ {id:'strawberry',n:'فراولة',e:'🍓',lvl:6,cost:28,t:200,xp:9,sell:60},
+ {id:'sunflower',n:'عباد الشمس',e:'🌻',lvl:8,cost:35,t:240,xp:10,sell:75},
+ {id:'watermelon',n:'بطيخ',e:'🍉',lvl:9,cost:55,t:330,xp:13,sell:115},
+ {id:'grape',n:'عنب',e:'🍇',lvl:11,cost:75,t:450,xp:17,sell:160}
+];
+var PENS=[
+ {id:'chicken',n:'قن الدجاج',e:'🐔',lvl:2,build:150,feed:{wheat:2},t:50,out:'egg',xp:4},
+ {id:'cow',n:'حظيرة الأبقار',e:'🐄',lvl:4,build:600,feed:{corn:3},t:120,out:'milk',xp:7},
+ {id:'sheep',n:'حظيرة الأغنام',e:'🐑',lvl:7,build:1500,feed:{wheat:3,carrot:2},t:200,out:'wool',xp:11},
+ {id:'bee',n:'خلية النحل',e:'🐝',lvl:9,build:2800,feed:{sunflower:2},t:300,out:'honey',xp:15}
+];
+var FACS=[
+ {id:'bakery',n:'المخبز',e:'🥐',lvl:3,build:500,recipes:[
+  {out:'bread',in:{wheat:3},t:40,xp:5,lvl:3},
+  {out:'cake',in:{wheat:2,egg:2,milk:1},t:120,xp:12,lvl:6}]},
+ {id:'dairy',n:'مصنع الألبان',e:'🏭',lvl:5,build:1000,recipes:[
+  {out:'cheese',in:{milk:2},t:90,xp:9,lvl:5}]},
+ {id:'juice',n:'معصرة العصائر',e:'🏬',lvl:6,build:1800,recipes:[
+  {out:'sauce',in:{tomato:3},t:100,xp:9,lvl:6},
+  {out:'sjuice',in:{strawberry:3},t:140,xp:13,lvl:7},
+  {out:'wjuice',in:{watermelon:2},t:200,xp:17,lvl:10},
+  {out:'gjuice',in:{grape:3},t:260,xp:21,lvl:12}]},
+ {id:'loom',n:'مصنع النسيج',e:'🧵',lvl:8,build:2500,recipes:[
+  {out:'sweater',in:{wool:2},t:180,xp:16,lvl:8}]},
+ {id:'pizza',n:'مطعم البيتزا',e:'🍽️',lvl:9,build:3500,recipes:[
+  {out:'pizza',in:{wheat:2,tomato:2,cheese:1},t:150,xp:19,lvl:9}]}
+];
+var PRODS={
+ egg:{n:'بيض',e:'🥚',sell:30,lvl:2},milk:{n:'حليب',e:'🥛',sell:90,lvl:4},
+ wool:{n:'صوف',e:'🧶',sell:190,lvl:7},honey:{n:'عسل',e:'🍯',sell:380,lvl:9},
+ bread:{n:'خبز',e:'🍞',sell:50,lvl:3},cake:{n:'كيك',e:'🎂',sell:320,lvl:6},
+ cheese:{n:'جبنة',e:'🧀',sell:260,lvl:5},sauce:{n:'صلصة طماطم',e:'🥫',sell:190,lvl:6},
+ sjuice:{n:'عصير فراولة',e:'🧃',sell:290,lvl:7},wjuice:{n:'عصير بطيخ',e:'🍹',sell:400,lvl:10},
+ gjuice:{n:'عصير عنب',e:'🥤',sell:700,lvl:12},sweater:{n:'سترة صوف',e:'🧥',sell:620,lvl:8},
+ pizza:{n:'بيتزا',e:'🍕',sell:700,lvl:9}
+};
+var ITEMS={},CROP={},PEN={},FAC={};
+CROPS.forEach(function(c){CROP[c.id]=c;ITEMS[c.id]={n:c.n,e:c.e,sell:c.sell,lvl:c.lvl}});
+PENS.forEach(function(p){PEN[p.id]=p});
+FACS.forEach(function(f){FAC[f.id]=f});
+for(var k in PRODS)ITEMS[k]=PRODS[k];
+
+/* ================= الحالة ================= */
+var S=null,tileEls=[],curTile=null,curRender=null,live=false,pending=null,buildTab='crop';
+var resetting=false,saveC=0,nextRain=0,AC=null;
+
+function newState(){
+ var tiles=[];
+ for(var i=0;i<GW*GH;i++)tiles.push({own:false});
+ for(var r=3;r<=5;r++)for(var c=2;c<=4;c++)tiles[r*GW+c].own=true;
+ return {v:1,coins:150,xp:0,lvl:1,inv:{},cap:80,fert:2,tiles:tiles,mult:{},prev:{},nextMkt:0,orders:[],lastGift:'',sound:true,t:Date.now(),tut:0,qc:null};
+}
+function load(){
+ try{var j=localStorage.getItem(KEY);if(j){S=JSON.parse(j);if(!S||!S.tiles||S.tiles.length!==GW*GH)S=null}}catch(e){S=null}
+ if(!S)S=newState();
+}
+function save(){if(resetting)return;try{S.t=Date.now();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ================= أدوات ================= */
+function now(){return Date.now()}
+function invCount(){var n=0;for(var k in S.inv)n+=S.inv[k];return n}
+function have(id){return S.inv[id]||0}
+function add(id,q){S.inv[id]=(S.inv[id]||0)+q}
+function take(id,q){S.inv[id]-=q;if(S.inv[id]<=0)delete S.inv[id]}
+function canTake(o){return Object.keys(o).every(function(k){return have(k)>=o[k]})}
+function takeAll(o){for(var k in o)take(k,o[k])}
+function clock(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),r=s%60;
+ if(m>=60)return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'+String(r).padStart(2,'0');
+ return m+':'+String(r).padStart(2,'0')}
+function fmtL(ms){var s=Math.round(ms/1000);if(s<60)return s+' ث';var m=Math.floor(s/60),r=s%60;return m+' د'+(r?' '+r+' ث':'')}
+function price(id){return Math.max(1,Math.round(ITEMS[id].sell*(S.mult[id]||1)))}
+function needXp(l){return 20+l*l*6}
+function ownedCount(){var n=0;S.tiles.forEach(function(t){if(t.own)n++});return n}
+function landPrice(){var d=ownedCount()-9;return Math.round((60+d*40+d*d*4)/10)*10}
+function isAdj(i){var r=Math.floor(i/GW),c=i%GW;
+ return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].some(function(p){var y=p[0],x=p[1];return y>=0&&y<GH&&x>=0&&x<GW&&S.tiles[y*GW+x].own})}
+function status(t){
+ if(!t.kind)return 'empty';
+ if((t.kind==='pen'||t.kind==='fac')&&t.st==='idle')return 'idle';
+ return now()>=t.e?'ready':'work';
+}
+function needList(o){return Object.keys(o).map(function(k){var ok=have(k)>=o[k];return '<span class="need '+(ok?'':'no')+'">'+ITEMS[k].e+' '+have(k)+'/'+o[k]+'</span>'}).join('')}
+function costStr(o){return Object.keys(o).map(function(k){return o[k]+ITEMS[k].e}).join(' + ')}
+
+/* ================= صوت ================= */
+function ensureAudio(){
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
+ if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}
+}
+function tone(f,d,type,v,delay){
+ if(!S||!S.sound||!AC)return;
+ try{
+  var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(delay||0);
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);
+ }catch(e){}
+}
+var SND={
+ tap:function(){tone(520,.05,'triangle',.08)},
+ pop:function(){tone(660,.1,'sine',.12)},
+ coin:function(){tone(880,.08,'square',.05);tone(1320,.14,'square',.05,.08)},
+ err:function(){tone(200,.16,'sawtooth',.07)},
+ lvl:function(){[523,659,784,1046].forEach(function(f,i){tone(f,.2,'triangle',.12,i*.12)})},
+ rain:function(){tone(300,.4,'sine',.05);tone(250,.4,'sine',.05,.3)}
+};
+
+/* ================= واجهة مساعدة ================= */
+var tT=null;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on')},2300)}
+function fx(text,i){
+ var el=(i!=null&&tileEls[i])?tileEls[i]:$('coins');
+ var r=el.getBoundingClientRect();
+ var d=document.createElement('div');d.className='fl';d.textContent=text;
+ d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/3)+'px';
+ $('fx').appendChild(d);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},1150);
+}
+function openModal(render,isLive){curRender=render;live=!!isLive;refreshModal();$('ov').classList.add('on')}
+function refreshModal(){if(!curRender)return;var r=curRender();$('mt').textContent=r.title;$('mb').innerHTML=r.body}
+function closeModal(){$('ov').classList.remove('on');curRender=null;live=false}
+function confirmModal(msg,fn){
+ pending=fn;
+ openModal(function(){return {title:'تأكيد',body:'<p class="c">'+msg+'</p><div class="two"><button class="btn" data-a="yes">نعم</button><button class="btn red" data-a="close">لا</button></div>'}});
+}
+
+/* ================= عرض البلاطات ================= */
+function tileView(i){
+ var t=S.tiles[i];
+ if(!t.own){
+  if(isAdj(i))return {cls:'buy',h:'<span class="bt">🪧</span><span class="pr">'+landPrice()+'🪙</span>'};
+  return {cls:'lock',h:['🌳','🌲','🌳','🌼','🌿','🌳'][(i*7+3)%6]};
+ }
+ if(!t.kind)return {cls:'soil e',h:''};
+ var st=status(t),rem=t.e-now(),p;
+ if(t.kind==='crop'){
+  var c=CROP[t.id];
+  if(st==='ready')return {cls:'soil ready',h:'<span class="em">'+c.e+'</span><span class="bd">✨</span>'};
+  p=Math.min(1,Math.max(0,1-rem/t.d));
+  var stage=p<.4?'🌱':p<.8?'🌿':c.e;
+  return {cls:'soil '+(p<.4?'g1':p<.8?'g2':'g3'),h:'<span class="em">'+stage+'</span><span class="tm"></span><span class="pb"><i></i></span>',p:p,tm:clock(rem)};
+ }
+ if(t.kind==='pen'){
+  var pn=PEN[t.id];
+  if(st==='idle')return {cls:'pen',h:'<span class="em">'+pn.e+'</span><span class="bd">🍽️</span>'};
+  if(st==='ready')return {cls:'pen ready',h:'<span class="em">'+pn.e+'</span><span class="bd">'+ITEMS[pn.out].e+'</span>'};
+  p=Math.min(1,Math.max(0,1-rem/t.d));
+  return {cls:'pen',h:'<span class="em">'+pn.e+'</span><span class="tm"></span><span class="pb"><i></i></span>',p:p,tm:clock(rem)};
+ }
+ var f=FAC[t.id];
+ if(st==='idle')return {cls:'fac',h:'<span class="em">'+f.e+'</span>'};
+ if(st==='ready')return {cls:'fac ready',h:'<span class="em">'+f.e+'</span><span class="bd">'+ITEMS[f.recipes[t.rec].out].e+'</span>'};
+ p=Math.min(1,Math.max(0,1-rem/t.d));
+ return {cls:'fac',h:'<span class="em">'+f.e+'</span><span class="bd spin">⚙️</span><span class="tm"></span><span class="pb"><i></i></span>',p:p,tm:clock(rem)};
+}
+function renderTiles(){
+ for(var i=0;i<tileEls.length;i++){
+  var v=tileView(i),el=tileEls[i],k=v.cls+'|'+v.h;
+  if(el._k!==k){el.className='tile '+v.cls;el.innerHTML=v.h;el._k=k}
+  if(v.tm!==undefined){
+   var a=el.querySelector('.tm'),b=el.querySelector('.pb i');
+   if(a)a.textContent=v.tm;
+   if(b)b.style.width=Math.round(v.p*100)+'%';
+  }
+ }
+}
+function readyCount(){var n=0;S.tiles.forEach(function(t){if(t.own&&t.kind&&status(t)==='ready')n++});return n}
+function updateTop(){
+ $('coins').textContent='🪙 '+S.coins.toLocaleString('en');
+ $('lvn').textContent=S.lvl;
+ var need=needXp(S.lvl);
+ $('xpf').style.width=Math.min(100,S.xp/need*100)+'%';
+ $('xpt').textContent='الخبرة '+S.xp+' / '+need;
+ var full=invCount()>=S.cap;
+ $('d-barn').textContent=full?'!':'';
+ var ok=0;S.orders.forEach(function(o){if(o.lines.every(function(l){return have(l.id)>=l.q}))ok++});
+ $('d-orders').textContent=ok?ok:'';
+ $('d-gift').textContent=S.lastGift===new Date().toDateString()?'':'1';
+ var rc=readyCount();$('d-all').textContent=rc?rc:'';
+}
+function updateHint(){
+ var msgs=['👆 اضغط على أي أرض فارغة (بنية) لتزرع','⏳ انتظر حتى ينمو المحصول ثم اضغط عليه لتحصده','🏪 افتح السوق وبِع ما حصدته لتكسب العملات','' ];
+ var m=msgs[Math.min(S.tut||0,3)];
+ var h=$('hint');h.textContent=m;h.style.display=m?'block':'none';
+}
+function updateChip(){
+ var c=$('chip');
+ if(S.qc){c.style.display='flex';c.innerHTML='<span>⚡ زراعة سريعة: '+CROP[S.qc].e+' '+CROP[S.qc].n+'</span><button data-c="fill">املأ الكل</button><button data-c="off">✖ إيقاف</button>'}
+ else{c.style.display='none';c.innerHTML=''}
+}
+
+/* ================= المستوى ================= */
+function unlocksAt(l){
+ var u=[];
+ CROPS.forEach(function(c){if(c.lvl===l)u.push(c.e+' زراعة '+c.n)});
+ PENS.forEach(function(p){if(p.lvl===l)u.push(p.e+' '+p.n)});
+ FACS.forEach(function(f){
+  if(f.lvl===l)u.push(f.e+' '+f.n);
+  f.recipes.forEach(function(r){if(r.lvl===l&&r.lvl!==f.lvl)u.push(ITEMS[r.out].e+' '+ITEMS[r.out].n+' ('+f.n+')')});
+ });
+ return u;
+}
+function addXp(n){
+ var g=S.lvl;S.xp+=n;
+ while(S.xp>=needXp(S.lvl)){S.xp-=needXp(S.lvl);S.lvl++;S.coins+=50*S.lvl;S.fert+=1}
+ if(S.lvl>g){
+  var ul=[];for(var l=g+1;l<=S.lvl;l++)ul=ul.concat(unlocksAt(l));
+  var bonus=50*S.lvl,nl=S.lvl;
+  SND.lvl();
+  openModal(function(){return {title:'🎉 ترقية!',body:'<div class="lvbig">⭐</div><p class="c">وصلت إلى المستوى <b>'+nl+'</b><br>مكافأة: <b>'+bonus+'🪙</b> و <b>1 🧪 سماد</b></p>'+(ul.length?'<h4>🔓 تم فتح:</h4>'+ul.map(function(x){return '<div class="need">'+x+'</div>'}).join(''):'')+'<button class="btn big2" data-a="close">رائع!</button>'}});
+ }
+ updateTop();
+}
+
+/* ================= الأفعال ================= */
+function plant(i,id,fromModal){
+ var c=CROP[id],t=S.tiles[i];
+ if(!c||!t||!t.own||t.kind)return false;
+ if(S.lvl<c.lvl){toast('تُفتح هذه الزراعة في المستوى '+c.lvl);return false}
+ if(S.coins<c.cost){toast('عملاتك لا تكفي 🪙');SND.err();return false}
+ S.coins-=c.cost;
+ var d=c.t*1000;
+ S.tiles[i]={own:true,kind:'crop',id:id,d:d,e:now()+d};
+ if(fromModal){S.qc=id;closeModal();updateChip()}
+ if((S.tut||0)<1)S.tut=1;
+ SND.pop();fx('-'+c.cost+'🪙',i);
+ updateTop();updateHint();renderTiles();
+ return true;
+}
+function fillAll(){
+ if(!S.qc)return;
+ var n=0;
+ for(var i=0;i<S.tiles.length;i++){var t=S.tiles[i];if(t.own&&!t.kind){if(!plant(i,S.qc,false))break;n++}}
+ toast(n?'تمت زراعة '+n+' قطعة 🌱':'لا توجد أرض فارغة');
+}
+function buyLand(i){
+ var p=landPrice();
+ if(S.tiles[i].own||!isAdj(i))return;
+ if(S.coins<p){toast('عملاتك لا تكفي 🪙');SND.err();return}
+ S.coins-=p;S.tiles[i]={own:true};SND.coin();fx('🌱 أرض جديدة',i);
+ updateTop();renderTiles();addXp(3);
+}
+function buildSomething(i,kind,id){
+ var o=(kind==='pen'?PEN:FAC)[id],t=S.tiles[i];
+ if(!t||!t.own||t.kind)return;
+ if(S.lvl<o.lvl){toast('يُفتح في المستوى '+o.lvl);return}
+ if(S.coins<o.build){toast('عملاتك لا تكفي 🪙');SND.err();return}
+ S.coins-=o.build;
+ S.tiles[i]={own:true,kind:kind,id:id,st:'idle'};
+ closeModal();SND.coin();fx('🏗️',i);
+ updateTop();renderTiles();addXp(Math.round(o.build/50)+2);
+}
+function feed(i){
+ var t=S.tiles[i];
+ if(!t||t.kind!=='pen'||t.st!=='idle')return;
+ var p=PEN[t.id];
+ if(!canTake(p.feed)){toast('لا يوجد علف كافٍ — ازرع المحاصيل أولاً');SND.err();return}
+ takeAll(p.feed);t.st='work';t.d=p.t*1000;t.e=now()+t.d;
+ closeModal();SND.pop();updateTop();renderTiles();
+}
+function startRecipe(i,r){
+ var t=S.tiles[i];
+ if(!t||t.kind!=='fac'||t.st!=='idle')return;
+ var rc=FAC[t.id].recipes[r];
+ if(!rc)return;
+ if(S.lvl<rc.lvl){toast('تُفتح في المستوى '+rc.lvl);return}
+ if(!canTake(rc.in)){toast('المواد غير كافية');SND.err();return}
+ takeAll(rc.in);t.st='work';t.rec=r;t.d=rc.t*1000;t.e=now()+t.d;
+ closeModal();SND.pop();updateTop();renderTiles();
+}
+function useFert(i){
+ var t=S.tiles[i];
+ if(!t||!t.kind||status(t)!=='work')return;
+ if(S.fert<1){toast('لا يوجد سماد — اشتره من السوق 🧪');SND.err();return}
+ S.fert--;t.e=now()+(t.e-now())/2;
+ SND.pop();fx('🧪⚡',i);updateTop();renderTiles();refreshModal();
+}
+function collect(i,quiet){
+ var t=S.tiles[i],id,xp;
+ if(t.kind==='crop'){id=t.id;xp=CROP[id].xp}
+ else if(t.kind==='pen'){id=PEN[t.id].out;xp=PEN[t.id].xp}
+ else{var rc=FAC[t.id].recipes[t.rec];id=rc.out;xp=rc.xp}
+ if(invCount()>=S.cap){if(!quiet){toast('المخزن ممتلئ! بِع أو وسّع المخزن 📦');SND.err()}return false}
+ add(id,1);
+ if(t.kind==='crop')S.tiles[i]={own:true};
+ else{t.st='idle';delete t.e;delete t.d;delete t.rec}
+ if((S.tut||0)<2)S.tut=2;
+ if(!quiet){SND.pop();fx('+1 '+ITEMS[id].e,i)}
+ addXp(xp);updateHint();renderTiles();
+ return true;
+}
+function harvestAll(){
+ var n=0,full=false;
+ for(var i=0;i<S.tiles.length;i++){
+  var t=S.tiles[i];
+  if(t.own&&t.kind&&status(t)==='ready'){if(collect(i,true))n++;else{full=true;break}}
+ }
+ if(n){SND.coin();toast('تم جمع '+n+' منتج 🧺'+(full?' — المخزن امتلأ!':''))}
+ else toast(full?'المخزن ممتلئ! 📦':'لا يوجد شيء جاهز بعد ⏳');
+ updateTop();
+}
+function sell(id,q){
+ q=Math.min(q,have(id));if(q<=0)return;
+ var p=price(id)*q;take(id,q);S.coins+=p;
+ if((S.tut||0)<3)S.tut=3;
+ SND.coin();fx('+'+p+'🪙',null);updateTop();updateHint();refreshModal();
+}
+function gift(){
+ var k=new Date().toDateString();
+ if(S.lastGift===k){toast('استلمت هدية اليوم، عُد غدًا 🎁');return}
+ S.lastGift=k;var c=100+S.lvl*40;S.coins+=c;S.fert+=2;SND.lvl();updateTop();
+ openModal(function(){return {title:'🎁 هدية اليوم',body:'<div class="lvbig">🎁</div><p class="c">حصلت على <b>'+c+'🪙</b> و <b>2 🧪 سماد</b></p><button class="btn big2" data-a="close">رائع!</button>'}});
+}
+
+/* ================= الطلبات والسوق ================= */
+function genOrder(){
+ var pool=Object.keys(ITEMS).filter(function(k){return ITEMS[k].lvl<=S.lvl});
+ var maxL=S.lvl<3?1:S.lvl<7?2:3,n=1+Math.floor(Math.random()*maxL),picks=[];
+ while(picks.length<Math.min(n,pool.length)){var k=pool[Math.floor(Math.random()*pool.length)];if(picks.indexOf(k)<0)picks.push(k)}
+ var total=0;
+ var lines=picks.map(function(id){
+  var s=ITEMS[id].sell,target=(40+Math.random()*90)*(1+S.lvl*.12);
+  var q=Math.max(1,Math.min(8,Math.round(target/s)));total+=q*s;return {id:id,q:q};
+ });
+ return {lines:lines,coins:Math.round(total*1.5/5)*5,xp:Math.round(total/16)+4};
+}
+function deliver(o){
+ var od=S.orders[o];if(!od)return;
+ if(!od.lines.every(function(l){return have(l.id)>=l.q})){toast('الطلب غير مكتمل بعد');SND.err();return}
+ od.lines.forEach(function(l){take(l.id,l.q)});
+ S.coins+=od.coins;S.orders[o]=genOrder();
+ SND.coin();fx('+'+od.coins+'🪙',null);updateTop();refreshModal();addXp(od.xp);
+}
+function updateMarket(){
+ for(var k in ITEMS){S.prev[k]=S.mult[k]||1;S.mult[k]=Math.round((0.8+Math.random()*0.55)*100)/100}
+ S.nextMkt=now()+180000;
+}
+
+/* ================= مشاهد النوافذ ================= */
+function row(e,name,sub,lvl,attrs,label,can){
+ var locked=S.lvl<lvl;
+ return '<div class="row '+(locked?'lk':'')+'"><div class="re">'+e+'</div><div class="ri"><b>'+name+'</b><small>'+sub+'</small></div>'+
+  (locked?'<div class="lkb">🔒 مستوى '+lvl+'</div>':'<button class="btn '+(can?'':'dis')+'" '+attrs+'>'+label+'</button>')+'</div>';
+}
+function buildView(){
+ var tabs='<div class="tabs">'+[['crop','🌱 زراعة'],['pen','🐾 حيوانات'],['fac','🏭 مصانع']].map(function(x){
+  return '<button class="tab '+(buildTab===x[0]?'on':'')+'" data-a="tab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+ var rows='';
+ if(buildTab==='crop')rows=CROPS.map(function(c){return row(c.e,c.n,'⏱ '+fmtL(c.t*1000)+' • يُباع بـ '+c.sell+'🪙',c.lvl,'data-a="plant" data-id="'+c.id+'"','ازرع '+c.cost+'🪙',S.coins>=c.cost)}).join('');
+ else if(buildTab==='pen')rows=PENS.map(function(p){return row(p.e,p.n,'يأكل: '+costStr(p.feed)+' ← '+ITEMS[p.out].e+' '+ITEMS[p.out].n+' كل '+fmtL(p.t*1000),p.lvl,'data-a="buildpen" data-id="'+p.id+'"','ابنِ '+p.build+'🪙',S.coins>=p.build)}).join('');
+ else rows=FACS.map(function(f){return row(f.e,f.n,f.recipes.map(function(r){return ITEMS[r.out].e}).join(' '),f.lvl,'data-a="buildfac" data-id="'+f.id+'"','ابنِ '+f.build+'🪙',S.coins>=f.build)}).join('');
+ return {title:'🏗️ ماذا نفعل هنا؟',body:tabs+rows};
+}
+function infoView(i){
+ var t=S.tiles[i];
+ if(!t||!t.kind)return {title:'',body:''};
+ var st=status(t),title,body='';
+ var fert='<button class="btn gold big2 '+(S.fert>0?'':'dis')+'" data-a="fert">🧪 سماد: يختصر نصف الوقت المتبقي (معك '+S.fert+')</button>';
+ var rm=function(l){return '<button class="btn red sm" style="margin-top:12px" data-a="remove">🗑️ '+l+'</button>'};
+ var prog=function(e){return '<div class="prog"><div class="big">'+e+'</div>⏳ المتبقي <b>'+clock(t.e-now())+'</b></div>'};
+ if(t.kind==='crop'){var c=CROP[t.id];title=c.e+' '+c.n;body=prog(c.e)+fert+rm('اقتلاع المحصول')}
+ else if(t.kind==='pen'){
+  var p=PEN[t.id];title=p.e+' '+p.n;
+  if(st==='idle'){
+   body='<p class="c">العلف المطلوب:</p><div class="c">'+needList(p.feed)+'</div><p class="c">الناتج: '+ITEMS[p.out].e+' '+ITEMS[p.out].n+' بعد '+fmtL(p.t*1000)+'</p>'+
+    '<button class="btn big2 '+(canTake(p.feed)?'':'dis')+'" data-a="feed">🍽️ أطعم</button>'+rm('هدم');
+  }else body=prog(p.e)+fert+rm('هدم');
+ }else{
+  var f=FAC[t.id];title=f.e+' '+f.n;
+  if(st==='idle'){
+   body=f.recipes.map(function(r,ri){
+    return row(ITEMS[r.out].e,ITEMS[r.out].n+' <small style="display:inline">('+ITEMS[r.out].sell+'🪙)</small>',needList(r.in)+'<br>⏱ '+fmtL(r.t*1000),r.lvl,'data-a="recipe" data-r="'+ri+'"','ابدأ',canTake(r.in));
+   }).join('')+rm('هدم');
+  }else{var rc=f.recipes[t.rec];body=prog(ITEMS[rc.out].e)+fert+rm('هدم')}
+ }
+ return {title:title,body:body};
+}
+function marketView(){
+ var ids=Object.keys(S.inv).filter(function(k){return S.inv[k]>0&&ITEMS[k]});
+ var rows=ids.map(function(id){
+  var it=ITEMS[id],q=S.inv[id],p=price(id),m=S.mult[id]||1,pv=S.prev[id]||1;
+  var tr=m>pv?'📈':m<pv?'📉':'➖';
+  return '<div class="row"><div class="re">'+it.e+'</div><div class="ri"><b>'+it.n+' × '+q+'</b><small>'+tr+' '+p+'🪙 للقطعة (الأساسي '+it.sell+')</small></div><div class="bs"><button class="btn sm" data-a="sell" data-id="'+id+'" data-q="1">بيع 1</button><button class="btn gold sm" data-a="sell" data-id="'+id+'" data-q="'+q+'">الكل '+(p*q)+'🪙</button></div></div>';
+ }).join('');
+ if(!rows)rows='<p class="empty">المخزن فارغ! احصد المحاصيل أولاً 🌾</p>';
+ var fert='<div class="row"><div class="re">🧪</div><div class="ri"><b>سماد</b><small>يختصر نصف الوقت المتبقي • معك '+S.fert+'</small></div><button class="btn '+(S.coins>=FERT_P?'':'dis')+'" data-a="buyfert">'+FERT_P+'🪙</button></div>';
+ return {title:'🏪 السوق',body:'<p class="note">الأسعار تتغير كل 3 دقائق — بِع عندما يرتفع السعر 📈</p>'+rows+'<h4>🛒 المتجر</h4>'+fert};
+}
+function barnView(){
+ var n=invCount(),ids=Object.keys(S.inv).filter(function(k){return ITEMS[k]});
+ var list=ids.map(function(id){return '<span class="need">'+ITEMS[id].e+' '+ITEMS[id].n+' × '+S.inv[id]+'</span>'}).join('');
+ if(!list)list='<p class="empty">المخزن فارغ</p>';
+ var cost=Math.round(S.cap*S.cap/16/10)*10,maxed=S.cap>=500;
+ return {title:'📦 المخزن',body:'<div class="c"><b>'+n+' / '+S.cap+'</b></div><div class="cap"><i style="width:'+Math.min(100,n/S.cap*100)+'%"></i></div><div class="c">'+list+'</div>'+
+  (maxed?'<p class="note">وصل المخزن لأقصى سعة 🎉</p>':'<button class="btn gold big2 '+(S.coins>=cost?'':'dis')+'" data-a="upgrade">⬆️ توسيع المخزن +30 مقابل '+cost+'🪙</button>')};
+}
+function ordersView(){
+ var html=S.orders.map(function(o,idx){
+  var ok=o.lines.every(function(l){return have(l.id)>=l.q});
+  return '<div class="ord"><div class="ln">'+o.lines.map(function(l){var g=have(l.id)>=l.q;return '<span class="need '+(g?'':'no')+'">'+ITEMS[l.id].e+' '+have(l.id)+'/'+l.q+'</span>'}).join('')+'</div>'+
+   '<div class="rw"><b>الجائزة: '+o.coins+'🪙 + '+o.xp+' خبرة</b><span><button class="btn sm '+(ok?'':'dis')+'" data-a="deliver" data-o="'+idx+'">سلّم</button> <button class="btn red sm" data-a="skip" data-o="'+idx+'">تغيير 10🪙</button></span></div></div>';
+ }).join('');
+ return {title:'📋 طلبات السوق',body:'<p class="note">أهل القرية يطلبون منتجات — الجوائز أعلى من سعر السوق!</p>'+html};
+}
+function settingsView(){
+ return {title:'⚙️ الإعدادات',body:
+  '<div class="row"><div class="re">'+(S.sound?'🔊':'🔇')+'</div><div class="ri"><b>الصوت</b></div><button class="btn" data-a="sound">'+(S.sound?'إيقاف':'تشغيل')+'</button></div>'+
+  '<div class="row"><div class="re">🗑️</div><div class="ri"><b>بدء لعبة جديدة</b><small>يحذف كل التقدم</small></div><button class="btn red" data-a="reset">ابدأ</button></div>'+
+  '<p class="note" style="margin-top:12px">🌾 مزرعة الخير — تُحفظ اللعبة تلقائيًا وتعمل بدون إنترنت. المحاصيل تواصل النمو حتى وأنت خارج اللعبة!</p>'};
+}
+
+/* ================= التفاعل ================= */
+function openBuild(){openModal(buildView)}
+function openInfo(i){
+ curTile=i;var t=S.tiles[i];
+ if(t.kind==='fac'&&t.st==='idle'){openModal(function(){return infoView(i)});return}
+ openModal(function(){return infoView(i)},status(t)==='work');
+}
+function onTile(i){
+ ensureAudio();SND.tap();
+ var t=S.tiles[i];curTile=i;
+ if(!t.own){
+  if(isAdj(i)){var p=landPrice();confirmModal('شراء قطعة أرض جديدة مقابل <b>'+p+'🪙</b>؟',function(){buyLand(i)})}
+  else toast('اشترِ الأراضي المجاورة أولاً 🪧');
+  return;
+ }
+ if(!t.kind){if(S.qc)plant(i,S.qc,false);else openBuild();return}
+ if(status(t)==='ready'){collect(i);return}
+ openInfo(i);
+}
+function act(a,d){
+ ensureAudio();
+ var i=curTile;
+ switch(a){
+  case 'close':closeModal();break;
+  case 'yes':{var f=pending;pending=null;closeModal();if(f)f();break}
+  case 'tab':buildTab=d.v;refreshModal();break;
+  case 'plant':plant(i,d.id,true);break;
+  case 'buildpen':buildSomething(i,'pen',d.id);break;
+  case 'buildfac':buildSomething(i,'fac',d.id);break;
+  case 'feed':feed(i);break;
+  case 'recipe':startRecipe(i,+d.r);break;
+  case 'fert':useFert(i);break;
+  case 'remove':confirmModal('هل تريد الهدم؟ لن تسترجع شيئًا.',function(){S.tiles[i]={own:true};SND.pop();renderTiles()});break;
+  case 'sell':sell(d.id,+d.q);break;
+  case 'buyfert':
+   if(S.coins<FERT_P){toast('عملاتك لا تكفي 🪙');SND.err()}
+   else{S.coins-=FERT_P;S.fert++;SND.coin();updateTop();refreshModal()}
+   break;
+  case 'upgrade':{
+   var cost=Math.round(S.cap*S.cap/16/10)*10;
+   if(S.coins<cost){toast('عملاتك لا تكفي 🪙');SND.err()}
+   else{S.coins-=cost;S.cap+=30;SND.coin();updateTop();refreshModal()}
+   break}
+  case 'deliver':deliver(+d.o);break;
+  case 'skip':
+   if(S.coins<10){toast('عملاتك لا تكفي 🪙');SND.err()}
+   else{S.coins-=10;S.orders[+d.o]=genOrder();SND.pop();updateTop();refreshModal()}
+   break;
+  case 'sound':S.sound=!S.sound;refreshModal();break;
+  case 'reset':confirmModal('سيتم حذف كل تقدمك! هل أنت متأكد؟',function(){resetting=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()});break;
+ }
+}
+
+/* ================= المطر ================= */
+function rainFx(){
+ var r=$('rain');r.innerHTML='';
+ for(var i=0;i<40;i++){
+  var d=document.createElement('i');d.textContent='💧';
+  d.style.left=(Math.random()*100)+'%';d.style.animationDelay=(Math.random()*2)+'s';d.style.animationDuration=(0.8+Math.random()*0.8)+'s';
+  r.appendChild(d);
+ }
+ r.classList.add('on');
+ setTimeout(function(){r.classList.remove('on');r.innerHTML=''},6000);
+}
+function startRain(){
+ nextRain=now()+300000+Math.random()*240000;
+ var any=false;
+ S.tiles.forEach(function(t){if(t.kind==='crop'&&now()<t.e){t.e=now()+(t.e-now())*.7;any=true}});
+ rainFx();SND.rain();
+ toast(any?'☔ المطر ينزل! محاصيلك تنمو أسرع':'☔ المطر ينزل على المزرعة');
+}
+
+/* ================= الحلقة الرئيسية ================= */
+function tick(){
+ var n=now();
+ if(n>=S.nextMkt)updateMarket();
+ if(n>=nextRain&&S.lvl>=2&&!document.hidden)startRain();
+ renderTiles();updateTop();
+ if(curRender&&live&&curTile!=null){
+  var t=S.tiles[curTile];
+  if(!t||!t.kind||status(t)==='ready')closeModal();else refreshModal();
+ }
+ if(++saveC%5===0)save();
+}
+
+function init(){
+ load();
+ for(var k in ITEMS){if(!S.mult[k]){S.mult[k]=1;S.prev[k]=1}}
+ if(!S.orders)S.orders=[];
+ while(S.orders.length<4)S.orders.push(genOrder());
+ if(S.qc&&!CROP[S.qc])S.qc=null;
+ var away=now()-(S.t||now());
+
+ var g=$('grid');
+ for(var i=0;i<GW*GH;i++){
+  var d=document.createElement('div');d.className='tile';d.dataset.i=i;g.appendChild(d);tileEls.push(d);
+ }
+ g.addEventListener('click',function(e){var t=e.target.closest('.tile');if(t)onTile(+t.dataset.i)});
+ $('mb').addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b.dataset)});
+ $('mc').addEventListener('click',closeModal);
+ $('ov').addEventListener('click',function(e){if(e.target===$('ov'))closeModal()});
+ $('setb').addEventListener('click',function(){ensureAudio();SND.tap();openModal(settingsView)});
+ $('chip').addEventListener('click',function(e){
+  var b=e.target.closest('[data-c]');if(!b)return;ensureAudio();
+  if(b.dataset.c==='off'){S.qc=null;updateChip();toast('تم إيقاف الزراعة السريعة')}
+  else fillAll();
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){
+  b.addEventListener('click',function(){
+   ensureAudio();SND.tap();var a=b.dataset.n;
+   if(a==='barn')openModal(barnView);
+   else if(a==='market')openModal(marketView);
+   else if(a==='orders')openModal(ordersView);
+   else if(a==='gift')gift();
+   else if(a==='all')harvestAll();
+  });
+ });
+
+ nextRain=now()+240000+Math.random()*180000;
+ updateChip();updateHint();updateTop();renderTiles();
+ var fw=$('fw'),c=tileEls[4*GW+3];
+ if(fw&&c)fw.scrollTop=c.offsetTop-fw.clientHeight/2+c.offsetHeight/2;
+ setInterval(tick,1000);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)save();else{renderTiles();updateTop()}});
+ window.addEventListener('pagehide',save);
+ if(away>60000){var rc=readyCount();if(rc)setTimeout(function(){toast('أهلاً بعودتك! 🌾 لديك '+rc+' جاهز للجمع')},600)}
+ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
+}
+
+window.__farm={init:init,S:function(){return S},onTile:onTile,act:act,tick:tick,openModal:openModal,closeModal:closeModal,
+ views:{build:buildView,info:infoView,market:marketView,barn:barnView,orders:ordersView,settings:settingsView},
+ harvestAll:harvestAll,gift:gift,genOrder:genOrder,startRain:startRain,fillAll:fillAll,sell:sell,collect:collect,plant:plant,status:status,addXp:addXp};
+init();
+})();
+</script>
+</body>
+</html>
